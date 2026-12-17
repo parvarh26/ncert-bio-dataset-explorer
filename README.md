@@ -1,8 +1,8 @@
-# NCERT Biology Dataset Explorer (`RAGUnderPressure` — Task 02)
+# NCERT Biology Dataset Explorer (`RAGUnderPressure` - Tasks 02 & 03)
 
-Verification script in **Python 3.12.10** for checking the `ncert-bio-v1` collection (`32` PDFs, `480` physical pages, and `480` unique Page IDs) against `data/manifest.json` and `data/pages.jsonl`.
+Verification and post-processing scripts in **Python 3.12.10** for checking and cleaning the `ncert-bio-v1` collection (`32` PDFs, `480` physical pages, and `480` unique Page IDs) against `data/manifest.json` and `data/pages.jsonl`.
 
-> **Note:** No PDFs or textbook content are committed to this repository. Supply your own local paths to `data/manifest.json`, `data/pages.jsonl`, and the parent directory containing `NCERT_RAG_DATA/`.
+> **Note:** No PDFs, extracted `.jsonl` files, or textbook content are committed to this repository. Supply your own local paths to `RAGUnderPressure` and `NCERT_RAG_DATA/`.
 
 ## Setup
 
@@ -11,9 +11,7 @@ python3 --version  # Python 3.12.10
 pip install -r requirements.txt
 ```
 
-## Run
-
-Run against your local `NCERT_RAG_DATA` parent directory and the `RAGUnderPressure/data/` files:
+## Task 02 - Dataset Verification
 
 ```bash
 python explore_dataset.py \
@@ -23,12 +21,25 @@ python explore_dataset.py \
   --verify-sha256
 ```
 
-Test missing-file reporting by pointing `--data-root` at an empty folder:
+## Task 03 - Baseline Extraction, Cleaning & Validation
+
+Run from your `RAGUnderPressure/` folder (adjust `--dataset-root` if `NCERT_RAG_DATA/` lives elsewhere):
 
 ```bash
-mkdir -p /tmp/empty_root
-python explore_dataset.py \
-  --manifest /path/to/RAGUnderPressure/data/manifest.json \
-  --pages /path/to/RAGUnderPressure/data/pages.jsonl \
-  --data-root /tmp/empty_root
+# 1. Baseline extraction (unchanged starter script)
+python scripts/extract_pages.py \
+  --dataset-root /path/to/NCERT_RAG_DATA \
+  --output generated/task03-baseline.jsonl
+
+# 2. Validate baseline passages
+python scripts/validate_retrieval.py --passages generated/task03-baseline.jsonl
+
+# 3. Clean running headers/footers, faux-bold duplicate echoes, and soft line wraps
+python /path/to/ncert-bio-dataset-explorer/clean_passages.py \
+  --input generated/task03-baseline.jsonl \
+  --output generated/task03-improved.jsonl \
+  --manifest data/manifest.json
+
+# 4. Validate cleaned passages
+python scripts/validate_retrieval.py --passages generated/task03-improved.jsonl
 ```
